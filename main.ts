@@ -43,6 +43,8 @@ const CONFIG = {
   emaPeriod: 12,
   emaPenalty: 0.04,
   volPenalty: 0.35,
+  // Post-penalty score must clear 1%: deliberately conservative, so a
+  // falling basket rotates to cash instead of chasing weak momentum.
   entryThreshold: 0.01,
   maxWeight: 0.25,
   grossTarget: 0.95,
@@ -70,7 +72,10 @@ function blendedReturn(series: number[]): number {
     const base = series[series.length - 1 - back];
     if (base <= 0) continue;
     // Scale short-history returns to the full horizon so early scores
-    // stay comparable with later ones.
+    // stay comparable with later ones. Review note: at the bar-6 first
+    // review the 24h leg is scaled 4x, which amplifies noise; the vol
+    // and EMA penalties plus the 1% entry threshold are what keep that
+    // amplified early score from forcing a weak rotation.
     weighted += weight * (last / base - 1) * (bars / back);
     weightSum += weight;
   }
